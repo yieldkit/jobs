@@ -20,6 +20,7 @@ export {
   DryRunUnsupported,
   InvalidDispatch,
   InvalidJobParams,
+  InvalidRequestCursor,
   InvalidRunCursor,
   InvalidRunKey,
   JobsNotMigratedError,

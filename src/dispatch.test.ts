@@ -1,8 +1,8 @@
 import type { Duration } from 'effect';
-import type { WorkflowEngine } from 'effect/workflow';
 
-import { Effect, Layer, Schema } from 'effect';
+import { Cause, Clock, Effect, Exit, Layer, Schema } from 'effect';
 import { SecureRandom } from 'effect/crypto';
+import { WorkflowEngine } from 'effect/workflow';
 import { describe, expect, it } from 'vite-plus/test';
 
 import type { AnyJobDefinition } from './job.ts';
@@ -13,8 +13,9 @@ import { dispatchApiJobWorkflow, dispatchJob } from './dispatch.ts';
 import { defineJob } from './job.ts';
 import { makeJobRunsMemory } from './ledger-memory.ts';
 import { makeJobRequestsMemory } from './requests-memory.ts';
+import { runKeyFor } from './run-key.ts';
 import { testRuntimeLayer } from './test-runtime.fixture.ts';
-import { makeAnyJobWorkflowLayer } from './workflow.ts';
+import { makeAnyJobWorkflowLayer, makeJobWorkflow } from './workflow.ts';
 
 /**
  * An `OnDemand` job that succeeds at once.
@@ -29,12 +30,17 @@ const mailer = defineJob({
 });
 
 /**
+ * Cadence shared by the API dispatch fixture and its expected run key.
+ */
+const syncCadence = { _tag: 'Every', interval: '5 minutes' } as const;
+
+/**
  * An `Every` job whose `limit` an API caller may set.
  */
 const syncOrders = defineJob({
   name: 'sync-orders',
   description: 'sync-orders',
-  cadence: { _tag: 'Every', interval: '5 minutes' },
+  cadence: syncCadence,
   params: {
     schema: Schema.Struct({ limit: Schema.Int }),
     defaults: { limit: 10 },
@@ -96,6 +102,48 @@ describe('dispatchApiJobWorkflow', () => {
       dispatchApiJobWorkflow(syncOrders, { params: { limit: 'abc' }, force: false }),
     );
     expect(outcome).toEqual({ result: 'InvalidJobParams', requests: [] });
+  });
+
+  it('preserves the original execution identity when submission is interrupted', async () => {
+    const result = await Effect.runPromise(
+      Effect.gen(function* () {
+        const requests = yield* makeJobRequestsMemory();
+        const workflow = makeJobWorkflow(syncOrders);
+        const runKey = runKeyFor(syncCadence, yield* Clock.currentTimeMillis);
+        const exit = yield* dispatchApiJobWorkflow(syncOrders, {
+          params: { limit: 7 },
+          force: true,
+        }).pipe(
+          Effect.provide([
+            requests.layer,
+            SecureRandom.layerWebCrypto,
+            Layer.mock(WorkflowEngine.WorkflowEngine, { execute: () => Effect.interrupt }),
+          ]),
+          Effect.exit,
+        );
+        const row = requests.rows()[0];
+        if (row === undefined) {
+          return yield* Effect.die(new Error('Expected a pending request'));
+        }
+
+        const executionId = yield* workflow.executionId({
+          runKey,
+          trigger: 'api',
+          params: { limit: 7 },
+          force: true,
+          requestId: row.id,
+          attemptNonce: row.id,
+        });
+        return { row, exit, runKey, executionId };
+      }).pipe(Effect.provide(testRuntimeLayer)),
+    );
+    expect(Exit.isFailure(result.exit) && Cause.hasInterruptsOnly(result.exit.cause)).toBe(true);
+    expect(result.row).toMatchObject({
+      runKey: result.runKey,
+      executionId: result.executionId,
+      pickedAt: null,
+      finishedAt: null,
+    });
   });
 
   it('records and dispatches a request whose params decode', async () => {

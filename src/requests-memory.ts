@@ -71,7 +71,7 @@ const createInMemory = Effect.fnUntraced(function* (
     requestedAt: yield* DateTime.nowAsDate,
     pickedAt: null,
     finishedAt: null,
-    runKey: null,
+    runKey: input.runKey ?? null,
     outcome: null,
   };
   store.push(row);

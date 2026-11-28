@@ -129,6 +129,12 @@ Records the requests `dispatchApiJobWorkflow` starts: `create`, `upsertStarted`,
 - while the request is pending;
 - when another execution holds the key: the request was skipped as `Busy` or `AlreadyCompleted`, or a later run took the key over.
 
+### Page unfinished dispatches
+
+`dispatchApiJobWorkflow` persists the resolved `run_key` and `execution_id` together before workflow submission. For interrupted submissions, callers can inspect the persisted identity before deciding whether to submit the same workflow again.
+
+`JobStorage.pageUnfinishedRequests(query, options?)` uses the caller's PostgreSQL `SqlClient`. Pass the same storage options as the migration. The query selects unfinished requests with an execution ID for the given `jobs`. It includes picked and unpicked requests in `(requestedAfter, requestedThrough]` and orders them by request timestamp, then UUID. Keep the job filter and time bounds fixed while following `nextCursor`. The cursor preserves PostgreSQL's microsecond precision. A malformed cursor fails with `InvalidRequestCursor`.
+
 ## Tables
 
 | Table                        | Columns                                                                                                                                                                                                                                                                          |

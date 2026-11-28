@@ -30,7 +30,7 @@ const migratedResponder =
     }
 
     if (sql.includes('MAX(migration_id)')) {
-      return [{ found: 2 }];
+      return [{ found: 3 }];
     }
 
     return rows;
@@ -112,6 +112,9 @@ describe('JobStorage SQL', () => {
       'ON "app_jobs"."task_runs" (started_at DESC, run_key COLLATE "C" DESC, job COLLATE "C" DESC)',
     );
     expect(sql).toContain('CREATE TABLE IF NOT EXISTS "app_jobs"."task_requests"');
+    expect(sql).toContain('CREATE INDEX IF NOT EXISTS "idx_task_requests_recovery"');
+    expect(sql).toContain('ON "app_jobs"."task_requests" (requested_at, id)');
+    expect(sql).toContain('WHERE finished_at IS NULL AND execution_id IS NOT NULL');
     expect(sql).toContain('ALTER TABLE "app_jobs"."task_requests" ADD COLUMN IF NOT EXISTS');
     expect(sql).not.toMatch(/job_runs|job_requests|public/);
   });
@@ -256,9 +259,9 @@ describe('JobStorage SQL', () => {
       component: 'jobs',
       table: 'app_jobs.task_migrations',
       found: 0,
-      expected: 2,
+      expected: 3,
       message:
-        'app_jobs.task_migrations is not migrated (found 0, needs 2). ' +
+        'app_jobs.task_migrations is not migrated (found 0, needs 3). ' +
         'Run JobStorage.layerMigrations first.',
     });
   });

@@ -69,6 +69,11 @@ export type ResolvedStorage = {
   readonly runsHistoryIndex: string;
 
   /**
+   * Ordered partial index for unfinished requests with a recorded execution ID.
+   */
+  readonly requestsRecoveryIndex: string;
+
+  /**
    * CHECK constraint on the run ledger's `status`.
    */
   readonly runsStatusCheck: string;
@@ -169,6 +174,7 @@ export const resolveStorage = Effect.fnUntraced(function* (
     migrationsTableName: `${prefix}_migrations`,
     runsRecentIndex: `idx_${prefix}_runs_recent`,
     runsHistoryIndex: `idx_${prefix}_runs_history`,
+    requestsRecoveryIndex: `idx_${prefix}_requests_recovery`,
     runsStatusCheck: `${prefix}_runs_status_check`,
     runsTriggerCheck: `${prefix}_runs_trigger_check`,
   };

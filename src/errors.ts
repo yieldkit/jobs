@@ -229,6 +229,24 @@ export class JobsNotMigratedError extends Schema.TaggedError<
 }) {}
 
 /**
+ * Raised when an unfinished request page's continuation cursor is malformed.
+ */
+export class InvalidRequestCursor extends Schema.TaggedError<
+  InvalidRequestCursor,
+  {
+    /**
+     * Nominal marker for the cursor error.
+     */
+    readonly brand: unique symbol;
+  }
+>()('InvalidRequestCursor', {
+  /**
+   * Human-readable cause of the cursor rejection.
+   */
+  message: Schema.String,
+}) {}
+
+/**
  * Raised by `JobRuns.page` when the continuation cursor is malformed.
  */
 export class InvalidRunCursor extends Schema.TaggedError<

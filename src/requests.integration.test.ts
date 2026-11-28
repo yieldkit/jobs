@@ -63,6 +63,7 @@ describe('JobRequests on PostgreSQL', () => {
           params: { maxItems: 1 },
           force: true,
           executionId,
+          runKey,
         });
         const pendingStatus = yield* requests.getStatus(job, requestId);
 
@@ -131,6 +132,7 @@ describe('JobRequests on PostgreSQL', () => {
       }),
     );
     expect(result.created.executionId).toBe(result.executionId);
+    expect(result.created.runKey).toBe('2026-11-24');
     expect(result.pendingStatus?.request.id).toBe(result.created.id);
     expect(result.pendingStatus?.request.pickedAt).toBeNull();
     expect(result.pendingStatus?.run).toBeNull();

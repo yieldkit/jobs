@@ -65,7 +65,7 @@ const CursorKey = Schema.String.check(
 /**
  * Base64url payload decoded strictly as UTF-8 text.
  */
-const StrictUtf8FromBase64Url = Schema.Uint8ArrayFromBase64Url.pipe(
+export const StrictUtf8FromBase64Url = Schema.Uint8ArrayFromBase64Url.pipe(
   Schema.decodeTo(
     Schema.String,
     SchemaTransformation.transformEffect({
