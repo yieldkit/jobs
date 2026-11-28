@@ -103,6 +103,7 @@ describe('JobStorage.layerMigrations', () => {
     expect(await applyJobs(url)).toEqual([
       'job_migrations:0001_create_tables',
       'job_migrations:0002_add_runs_history_index',
+      'job_migrations:0003_add_requests_recovery_index',
     ]);
     // No Cluster table anywhere: the application's Cluster is the application's to migrate.
     expect(await runSql(url, listTables)).toEqual([
@@ -134,6 +135,7 @@ describe('JobStorage.layerMigrations', () => {
     expect(await applyJobs(url, undefined, pool)).toEqual([
       'job_migrations:0001_create_tables',
       'job_migrations:0002_add_runs_history_index',
+      'job_migrations:0003_add_requests_recovery_index',
     ]);
     expect(await runSql(url, listTables)).toEqual([
       'app.job_migrations',
@@ -162,6 +164,7 @@ describe('JobStorage.layerMigrations', () => {
     expect(await applyJobs(url, options)).toEqual([
       'billing.task_migrations:0001_create_tables',
       'billing.task_migrations:0002_add_runs_history_index',
+      'billing.task_migrations:0003_add_requests_recovery_index',
     ]);
     expect(await runSql(url, listTables)).toEqual([
       'billing.task_migrations',
@@ -177,7 +180,11 @@ describe('JobStorage.layerMigrations', () => {
     const url = await createDatabase(postgres, 'concurrent');
     const results = await Promise.all(Array.from({ length: 8 }, () => applyJobs(url)));
     expect(results.filter((applied) => applied.length > 0)).toEqual([
-      ['job_migrations:0001_create_tables', 'job_migrations:0002_add_runs_history_index'],
+      [
+        'job_migrations:0001_create_tables',
+        'job_migrations:0002_add_runs_history_index',
+        'job_migrations:0003_add_requests_recovery_index',
+      ],
     ]);
     expect(results.filter((applied) => applied.length === 0)).toHaveLength(7);
   });
@@ -190,26 +197,28 @@ describe('JobStorage.layerMigrations', () => {
       component: 'jobs',
       table: 'job_migrations',
       found: 0,
-      expected: 2,
+      expected: 3,
     });
 
     await applyJobs(url);
     expect(await buildError(storage)).toBe(undefined);
 
-    // A database at step 1 reads as behind until step 2 runs.
+    // Recreate the 0.3.0 migration state, then apply only the new index step.
     await runSql(
       url,
       Effect.gen(function* () {
         const sql = yield* SqlClient.SqlClient;
-        yield* sql`DELETE FROM public.job_migrations WHERE migration_id = 2`;
+        yield* sql`DROP INDEX public.idx_job_requests_recovery`;
+        yield* sql`DELETE FROM public.job_migrations WHERE migration_id = 3`;
       }),
     );
     expect(await buildError(storage)).toMatchObject({
       _tag: 'JobsNotMigratedError',
-      found: 1,
-      expected: 2,
+      found: 2,
+      expected: 3,
     });
-    expect(await applyJobs(url)).toEqual(['job_migrations:0002_add_runs_history_index']);
+    expect(await applyJobs(url)).toEqual(['job_migrations:0003_add_requests_recovery_index']);
+    expect(await applyJobs(url)).toEqual([]);
     expect(await buildError(storage)).toBe(undefined);
 
     // A history that lost its rows reads as behind.
@@ -221,9 +230,9 @@ describe('JobStorage.layerMigrations', () => {
       }),
     );
     const behind = await buildError(storage);
-    expect(behind).toMatchObject({ _tag: 'JobsNotMigratedError', found: 0, expected: 2 });
+    expect(behind).toMatchObject({ _tag: 'JobsNotMigratedError', found: 0, expected: 3 });
     expect(behind?.message).toBe(
-      'job_migrations is not migrated (found 0, needs 2). Run JobStorage.layerMigrations first.',
+      'job_migrations is not migrated (found 0, needs 3). Run JobStorage.layerMigrations first.',
     );
   });
 
@@ -303,10 +312,11 @@ describe('JobStorage.layerMigrations', () => {
     expect(await runSql(url, historyRows)).toBe(0);
 
     await runSql(url, rewriteLegacyTriggerCheck);
-    // Step 0001 is a no-op on the adopted tables; step 0002 adds the history index.
+    // Step 0001 adopts the tables; the remaining steps add indexes.
     expect(await applyJobs(url)).toEqual([
       'job_migrations:0001_create_tables',
       'job_migrations:0002_add_runs_history_index',
+      'job_migrations:0003_add_requests_recovery_index',
     ]);
     expect(await runSql(url, legacySnapshot)).toEqual({
       runs: [

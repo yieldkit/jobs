@@ -156,6 +156,21 @@ const addRunsHistoryIndex = (
   });
 
 /**
+ * Step 0003: ordered scan of unfinished requests with a recorded execution ID.
+ */
+const addRequestsRecoveryIndex = (
+  storage: ResolvedStorage,
+): Effect.Effect<void, MigratorFailure, SqlClient.SqlClient> =>
+  Effect.gen(function* () {
+    const sql = (yield* SqlClient.SqlClient).withoutTransforms();
+    yield* sql`
+      CREATE INDEX IF NOT EXISTS ${sql(storage.requestsRecoveryIndex)}
+      ON ${sql(storage.requestsTable)} (requested_at, id)
+      WHERE finished_at IS NULL AND execution_id IS NOT NULL
+    `;
+  });
+
+/**
  * The library's migration loader for resolved names. New steps are appended with higher ids and
  * must stay idempotent. `Migrator` runs every pending step in one transaction, so a step that
  * rewrites a large table belongs in its own deploy step instead.
@@ -164,6 +179,7 @@ export const jobsMigrationLoader = (storage: ResolvedStorage): Migrator.Loader =
   Migrator.fromRecord({
     '0001_create_tables': createTables(storage),
     '0002_add_runs_history_index': addRunsHistoryIndex(storage),
+    '0003_add_requests_recovery_index': addRequestsRecoveryIndex(storage),
   });
 
 /**

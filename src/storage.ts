@@ -20,6 +20,11 @@ import { bindSettleHook } from './settle-hook.ts';
 import { resolveStorage } from './storage-options.ts';
 
 export { layerMigrations, migrations } from './migrations.ts';
+export {
+  pageUnfinishedRequests,
+  type JobRequestsPage,
+  type JobRequestsPageQuery,
+} from './request-page.ts';
 
 /**
  * Options of `layerStorage` and `layerWith`: where the tables are, the settle hook and policy

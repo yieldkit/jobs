@@ -15,6 +15,7 @@ describe('resolveStorage', () => {
       migrationsTableName: 'job_migrations',
       runsRecentIndex: 'idx_job_runs_recent',
       runsHistoryIndex: 'idx_job_runs_history',
+      requestsRecoveryIndex: 'idx_job_requests_recovery',
       runsStatusCheck: 'job_runs_status_check',
       runsTriggerCheck: 'job_runs_trigger_check',
     });

@@ -48,10 +48,10 @@ export type DispatchedApiJobWorkflow = {
 };
 
 /**
- * Starts a job for an external caller: keeps only the params `apiParams` allows, records a request
- * row linked to the workflow's deterministic `executionId`, and dispatches the durable workflow
- * with `trigger: 'api'` without waiting for it. If dispatch fails, the row is marked failed unless
- * a worker already picked it up; the worker can still finish it if the workflow did start. An
+ * Starts a job for an external caller: keeps only the params `apiParams` allows, records the run
+ * key with the workflow's deterministic `executionId`, and dispatches the durable workflow with
+ * `trigger: 'api'` without waiting for it. If dispatch fails, the row is marked failed unless a
+ * worker already picked it up; the worker can still finish it if the workflow did start. An
  * interrupted dispatch leaves the row pending. The request id is a UUIDv4 drawn from
  * `SecureRandom`. Check `isApiRequestable` and `findDisallowedApiParams` before calling it. An
  * `OnDemand` job fails with `InvalidRunKey`: start it with `dispatchJob`. An invalid cadence fails
@@ -89,6 +89,7 @@ export const dispatchApiJobWorkflow = Effect.fn('dispatchApiJobWorkflow')(functi
     params: allowedParams,
     force: options.force,
     executionId,
+    runKey,
   });
   yield* workflow.execute(payload, { discard: true }).pipe(
     Effect.onError((cause) =>

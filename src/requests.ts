@@ -57,7 +57,7 @@ export const JobRequestRecord = Schema.Struct({
   finishedAt: Schema.NullOr(Schema.Date),
 
   /**
-   * Ledger run key executed for this request, or `null` until it started.
+   * Ledger run key resolved before dispatch or recorded at pickup, or `null` when unknown.
    */
   runKey: Schema.NullOr(Schema.String),
 
@@ -100,6 +100,12 @@ export type CreateJobRequest = {
    * Deterministic Effect Workflow `executionId` dispatched for this request.
    */
   readonly executionId: string;
+
+  /**
+   * Resolved workflow run key, when known before dispatch. Omit it when the workflow sets it at
+   * pickup.
+   */
+  readonly runKey?: string | undefined;
 };
 
 /**
@@ -231,8 +237,11 @@ const createRequestSql = Effect.fnUntraced(function* (
 ): Effect.fn.Return<JobRequestRecord, SqlError.SqlError | Schema.SchemaError> {
   const paramsJson = serializeJsonb(input.params) ?? '{}';
   const rows = yield* sql`
-    INSERT INTO ${sql(requestsTable)} AS existing (id, job, params, force, execution_id)
-    VALUES (${input.id}::uuid, ${input.job}, ${paramsJson}::jsonb, ${input.force}, ${input.executionId})
+    INSERT INTO ${sql(requestsTable)} AS existing (id, job, params, force, execution_id, run_key)
+    VALUES (
+      ${input.id}::uuid, ${input.job}, ${paramsJson}::jsonb, ${input.force},
+      ${input.executionId}, ${input.runKey ?? null}
+    )
     ON CONFLICT (id) DO UPDATE SET
       execution_id = COALESCE(existing.execution_id, EXCLUDED.execution_id)
     RETURNING
