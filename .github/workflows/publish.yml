@@ -14,7 +14,7 @@ concurrency:
 
 env:
   NODE_VERSION: '26.13.1' # exact; its bundled npm (11.20.0) supports trusted publishing
-  PNPM_VERSION: 12.23.0 # keep in sync with devEngines.packageManager in package.json
+  PNPM_VERSION: 12.25.1 # keep in sync with devEngines.packageManager in package.json
   BUN_VERSION: 1.4.5 # the package smoke test also runs the root entry point on Bun
   TARBALL: jobs.tgz
 
