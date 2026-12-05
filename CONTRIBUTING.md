@@ -4,7 +4,7 @@ Thanks for helping improve `@yieldkit/jobs`.
 
 ## Setup
 
-Use Node.js 22.18+, 24.11+ or 26+ and the pnpm version declared in `package.json` (`devEngines`).
+Use Node.js 24.11+ or 26+ and the pnpm version declared in `package.json` (`devEngines`).
 
 ```bash
 pnpm install
