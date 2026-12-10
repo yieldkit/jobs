@@ -1,7 +1,7 @@
 catalogMode: prefer
 
 catalog:
-  '@effect/platform-bun': 4.1.7
+  '@effect/platform-bun': 4.2.0
   '@effect/platform-node': 4.1.7
   '@effect/sql-pg': 4.1.7
   '@effect/tsgo': 0.74.1
