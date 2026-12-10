@@ -217,8 +217,8 @@ catalogs:
       specifier: 4.1.7
       version: 4.1.7
     '@effect/sql-pg':
-      specifier: 4.1.7
-      version: 4.1.7
+      specifier: 4.2.0
+      version: 4.2.0
     '@effect/tsgo':
       specifier: 0.74.1
       version: 0.74.1
@@ -262,7 +262,7 @@ importers:
         version: 0.3.0(effect@4.1.7)
       '@yieldkit/pg':
         specifier: 'catalog:'
-        version: 0.2.0(@effect/sql-pg@4.1.7(effect@4.1.7))(@testcontainers/postgresql@12.2.2(bare-buffer@3.7.3))(effect@4.1.7)
+        version: 0.2.0(@effect/sql-pg@4.2.0(effect@4.1.7))(@testcontainers/postgresql@12.2.2(bare-buffer@3.7.3))(effect@4.1.7)
     devDependencies:
       '@effect/platform-bun':
         specifier: 'catalog:'
@@ -272,7 +272,7 @@ importers:
         version: 4.1.7(effect@4.1.7)(redis@6.4.0)
       '@effect/sql-pg':
         specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)
+        version: 4.2.0(effect@4.1.7)
       '@effect/tsgo':
         specifier: 'catalog:'
         version: 0.74.1
@@ -348,10 +348,10 @@ packages:
       effect: ^4.1.7
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/sql-pg@4.1.7':
-    resolution: {integrity: sha512-rVt9TItjhfxC7IURYpSD7J9tq4Ylvd2WgJO5zqMecnps4TgFjsUIAg+/T87dwLjV0nLlhKexlfpRAxrOEt4jhg==}
+  '@effect/sql-pg@4.2.0':
+    resolution: {integrity: sha512-NDVY4mmoD3xU2QYH7lfafWYPRkAKwsIJWjEY1bEl0FybMqrjDBs+/P2jxbSpH9yoPu7Luq8/E9b+4sAefelTzQ==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
   '@effect/tsgo-darwin-arm64@0.74.1':
     resolution: {integrity: sha512-t4+bXeD8Fzesm2achI/SX3N5K3bId6SFXpOc3fxdmXBASLu0pPAuZlOK6hsI3bsUvezrf3UmixU7Q718Tllveg==}
@@ -2208,7 +2208,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/sql-pg@4.1.7(effect@4.1.7)':
+  '@effect/sql-pg@4.2.0(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 
@@ -2741,9 +2741,9 @@ snapshots:
       - oxlint
       - tsrs
 
-  '@yieldkit/pg@0.2.0(@effect/sql-pg@4.1.7(effect@4.1.7))(@testcontainers/postgresql@12.2.2(bare-buffer@3.7.3))(effect@4.1.7)':
+  '@yieldkit/pg@0.2.0(@effect/sql-pg@4.2.0(effect@4.1.7))(@testcontainers/postgresql@12.2.2(bare-buffer@3.7.3))(effect@4.1.7)':
     dependencies:
-      '@effect/sql-pg': 4.1.7(effect@4.1.7)
+      '@effect/sql-pg': 4.2.0(effect@4.1.7)
       '@yieldkit/logger': 0.3.0(effect@4.1.7)
       effect: 4.1.7
       node-pg-migrate: 9.0.0(pg@8.23.1)
