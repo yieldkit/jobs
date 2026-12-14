@@ -1,6 +1,6 @@
 {
   "name": "@yieldkit/jobs",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Durable scheduled and on-demand jobs for Effect on PostgreSQL, on the Effect Cluster you bring: cron schedules, a fenced run ledger, retries and explicit migrations.",
   "keywords": [
     "cron",
@@ -71,13 +71,13 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "@effect/sql-pg": "~4.1.7",
-    "effect": "~4.1.7"
+    "@effect/sql-pg": "~4.2.1",
+    "effect": "~4.2.1"
   },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.25.1",
+      "version": "12.29.0",
       "onFail": "download"
     }
   },

@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '26.13.1' # exact; its bundled npm (11.20.0) supports trusted publishing
-  PNPM_VERSION: 12.25.1 # keep in sync with devEngines.packageManager in package.json
+  NODE_VERSION: '26.15.0' # the publish job checks npm support for trusted publishing
+  PNPM_VERSION: 12.29.0 # keep in sync with devEngines.packageManager in package.json
   BUN_VERSION: 1.4.5 # the package smoke test also runs the root entry point on Bun
   TARBALL: jobs.tgz
 
@@ -68,7 +68,7 @@ jobs:
           [[ "$count" -gt 0 ]] || {
             echo '::error::This commit needs a successful CI run on main.'; exit 1; }
 
-  # Test against PostgreSQL in Docker (pinned images), then build and pack and upload the tarball
+  # Test against the default PostgreSQL image in Docker, then build, pack and upload the tarball
   # before any dependency outside the lockfile is installed.
   build:
     name: Build package
@@ -88,7 +88,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
@@ -134,7 +134,7 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: false
@@ -169,7 +169,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           registry-url: https://registry.npmjs.org
