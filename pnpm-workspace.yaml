@@ -1,23 +1,23 @@
 catalogMode: prefer
 
 catalog:
-  '@effect/platform-bun': 4.1.7
-  '@effect/platform-node': 4.1.7
-  '@effect/sql-pg': 4.1.7
-  '@effect/tsgo': 0.74.1
+  '@effect/platform-bun': 4.2.1
+  '@effect/platform-node': 4.2.1
+  '@effect/sql-pg': 4.2.1
+  '@effect/tsgo': 0.78.0
   '@testcontainers/postgresql': 12.2.2
-  '@types/node': 26.6.11
-  '@yieldkit/logger': ^0.3.0
-  '@yieldkit/oxlint-config': 0.6.1
-  '@yieldkit/pg': ^0.2.0
-  effect: 4.1.7
+  '@types/node': 26.6.12
+  '@yieldkit/logger': ^0.4.0
+  '@yieldkit/oxlint-config': 0.7.0
+  '@yieldkit/pg': ^0.3.0
+  effect: 4.2.1
   typescript: ^7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
   vitest: 5.1.2
 overrides:
-  glob@<14.0.6: '^14.0.6'
-  minimatch@>=7.0.0 <11.0.8: '^11.0.8'
+  glob@<14.0.9: '^14.0.9'
+  minimatch@>=7.0.0 <11.0.13: '^11.0.13'
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
 peerDependencyRules:
@@ -31,4 +31,14 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 minimumReleaseAgeExclude:
-  - '@yieldkit/oxlint-config@0.6.1'
+  - '@effect/tsgo@0.78.0'
+  - '@effect/tsgo-darwin-arm64@0.78.0'
+  - '@effect/tsgo-darwin-x64@0.78.0'
+  - '@effect/tsgo-linux-arm@0.78.0'
+  - '@effect/tsgo-linux-arm64@0.78.0'
+  - '@effect/tsgo-linux-x64@0.78.0'
+  - '@effect/tsgo-win32-arm64@0.78.0'
+  - '@effect/tsgo-win32-x64@0.78.0'
+  - '@yieldkit/logger@0.4.0'
+  - '@yieldkit/oxlint-config@0.7.0'
+  - '@yieldkit/pg@0.3.0'

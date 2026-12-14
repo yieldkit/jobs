@@ -17,7 +17,7 @@ pnpm test
 ## Tests
 
 - `pnpm test` runs the unit tests (`src/**/*.test.ts`). They need no database and no Docker: workflows run on the in-memory cluster and SQL is checked against a recording client.
-- `pnpm test:integration` runs `src/**/*.integration.test.ts` against PostgreSQL started with Testcontainers, one file at a time. It needs a running Docker daemon. It uses `@yieldkit/pg`'s `POSTGRES_TEST_IMAGE` (PostgreSQL 19); set `PG_TEST_IMAGE` (for example `postgres:15-trixie`) to run it against another release, as CI does for PostgreSQL 15.
+- `pnpm test:integration` runs `src/**/*.integration.test.ts` against PostgreSQL started with Testcontainers, one file at a time. It needs a running Docker daemon and defaults to `@yieldkit/pg`'s `POSTGRES_TEST_IMAGE` (`postgres:19.0-trixie`). Set `PG_TEST_IMAGE` to run it against another release, as CI does with `postgres:15-trixie`.
 
 CI runs the unit tests on every Node version and operating system in the matrix, the integration tests on Ubuntu only, since macOS runners have no Docker, and the installed-package test once more on Bun.
 
