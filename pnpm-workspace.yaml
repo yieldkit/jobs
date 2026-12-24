@@ -5,7 +5,7 @@ catalog:
   '@effect/platform-node': 4.2.1
   '@effect/sql-pg': 4.2.1
   '@effect/tsgo': 0.78.0
-  '@testcontainers/postgresql': 12.2.2
+  '@testcontainers/postgresql': 12.2.3
   '@types/node': 26.6.12
   '@yieldkit/logger': ^0.4.0
   '@yieldkit/oxlint-config': 0.7.0
