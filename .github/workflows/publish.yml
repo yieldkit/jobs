@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '26.15.0' # the publish job checks npm support for trusted publishing
-  PNPM_VERSION: 12.29.0 # keep in sync with devEngines.packageManager in package.json
-  BUN_VERSION: 1.4.5 # the package smoke test also runs the root entry point on Bun
+  NODE_VERSION: '26.15.1' # the publish job checks npm support for trusted publishing
+  PNPM_VERSION: 12.30.1 # keep in sync with devEngines.packageManager in package.json
+  BUN_VERSION: 1.5.0 # the package smoke test also runs the root entry point on Bun
   TARBALL: jobs.tgz
 
 jobs:
