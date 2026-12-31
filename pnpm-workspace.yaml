@@ -2,7 +2,7 @@ catalogMode: prefer
 
 catalog:
   '@effect/platform-bun': 4.2.1
-  '@effect/platform-node': 4.2.1
+  '@effect/platform-node': 4.2.2
   '@effect/sql-pg': 4.2.1
   '@effect/tsgo': 0.79.0
   '@testcontainers/postgresql': 12.2.3
